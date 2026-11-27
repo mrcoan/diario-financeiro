@@ -4,9 +4,42 @@ Sistema web de controle financeiro pessoal, desenvolvido como projeto acadêmico
 
 A aplicação permite cadastrar entradas, saídas e investimentos, acompanhar o resumo financeiro mensal e consultar o histórico de movimentações por meio de filtros de período e tipo de transação.
 
+## 📚 Sobre o Projeto
+
+### 👤 Integrante
+
+- **Nome:** Marco Antonio Araujo de Almeida
+- **Desenvolvimento:** Individual.
+
+### 🎯 Situação-problema
+
+A falta de organização e acompanhamento das finanças pessoais pode dificultar o controle de receitas, despesas e investimentos, comprometendo o planejamento financeiro.
+
+Muitas pessoas não possuem uma ferramenta centralizada para registrar suas movimentações financeiras e acompanhar sua situação ao longo do tempo.
+
+Diante desse cenário, foi proposta a criação de uma aplicação web que facilite o registro, a organização e o acompanhamento das finanças pessoais.
+
+### 💡 Descrição do MVP
+
+O Produto Mínimo Viável (MVP) consiste em uma aplicação web que permite ao usuário gerenciar suas movimentações financeiras de maneira simples e organizada.
+
+Por meio de uma conta individual, o usuário pode:
+
+- Cadastrar e autenticar-se no sistema.
+- Registrar entradas, saídas e investimentos.
+- Classificar movimentações por categorias.
+- Consultar um resumo financeiro mensal.
+- Visualizar o histórico de transações.
+- Filtrar movimentações por período e tipo.
+- Editar e excluir lançamentos.
+- Atualizar seus dados cadastrais.
+
+O objetivo principal do MVP é oferecer uma solução funcional para o controle financeiro pessoal, utilizando tecnologias web e banco de dados relacional.
+
 ## ✨ Funcionalidades
 
 ### Autenticação e conta
+
 - Cadastro de usuários.
 - Login e encerramento de sessão.
 - Armazenamento seguro de senhas utilizando hash.
@@ -15,6 +48,7 @@ A aplicação permite cadastrar entradas, saídas e investimentos, acompanhar o 
 - Opção para mostrar ou ocultar senhas nos formulários.
 
 ### Controle financeiro
+
 - Cadastro de entradas, saídas e investimentos.
 - Classificação de transações por categorias.
 - Painel com resumo financeiro mensal.
@@ -27,16 +61,19 @@ A aplicação permite cadastrar entradas, saídas e investimentos, acompanhar o 
 ## 🛠️ Tecnologias utilizadas
 
 **Back-end**
+
 - PHP (sem frameworks).
 - MySQL.
 - PDO para conexão e consultas ao banco de dados.
 
 **Front-end**
+
 - HTML5.
 - CSS3.
 - JavaScript.
 
 **Bibliotecas e recursos externos**
+
 - [Swiper.js](https://swiperjs.com/) — criação de carrossel de conteúdo.
 - [AOS](https://michalsnik.github.io/aos/) — animações durante a rolagem da página.
 - [Font Awesome](https://fontawesome.com/) — biblioteca de ícones.
@@ -194,4 +231,3 @@ diario-financeiro/
 ## 📌 Status
 
 Projeto em desenvolvimento contínuo, com foco no aprendizado de PHP, banco de dados, organização de código e desenvolvimento de aplicações web.
-
