@@ -1,36 +1,12 @@
 <?php
 
 session_start();
-session_regenerate_id(true);
 
 $base = '';
 
 require_once 'config/conexao.php';
 
-$mensagem = '';
-$status = '';
-
-if (isset($_GET['status'])) {
-    $status = $_GET['status'] ?? '';
-
-    switch ($status) {
-        case 'cadastro_sucesso':
-            $mensagem = "Usuário cadastrado com sucesso! Faça login para começar.";
-            break;
-
-        case 'logout':
-            $mensagem = "Sessão encerrada com sucesso.";
-            break;
-        
-        case 'conta_excluida':
-            $mensagem = "Conta excluída com sucesso.";
-            break;
-
-        default:
-            $mensagem = "Inválido.";
-            break;
-    }
-}
+$mensagem = mensagemDoStatus($_GET['status'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email']);
@@ -48,7 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // verificar se o usuario existe e se a senha está correta
             if ($usuario && password_verify($senha, $usuario['senha'])) {
-                // guarda as informações do usuaário na sessão
+
+                session_regenerate_id(true);
+                
+                // guarda as informações do usuário na sessão
                 $_SESSION['usuario_id'] = $usuario['id'];
                 $_SESSION['usuario_nome'] = $usuario['nome'];
 
@@ -56,11 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: app/painel.php');
                 exit;
             } else {
-                $mensagem = "E-mail ou senha incorretos.";
+                $mensagem = mensagemDoStatus('login_incorreto');
             }
         } catch (PDOException $e) {
+            $mensagem = mensagemDoStatus('erro_sistema');
             error_log($e->getMessage());
-            $mensagem = "Erro no sistema: ";
         }
     } else {
         $mensagem = "Preencha todos os campos.";

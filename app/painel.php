@@ -6,89 +6,39 @@ $base = '../';
 
 require_once '../config/conexao.php';
 
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
+$usuarioId = exigirLogin();
+$nomeUsuario = $_SESSION['usuario_nome'];
 
 $data_inicio = date('Y-m-01');
 
-$mensagem = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['status'])) {
-    $status = $_GET['status'] ?? '';
-
-    switch ($status) {
-        case 'sucesso':
-            $mensagem = "Registro incluído com sucesso!";
-            break;
-
-        case 'invalido':
-            $mensagem = "Registro não incluído";
-            break;
-
-        default:
-            $mensagem = "Inválido.";
-            break;
-    }
-}
-
-$usuarioId = $_SESSION['usuario_id'];
-$nomeUsuario = $_SESSION['usuario_nome'];
-
-
+$mensagem = mensagemDoStatus($_GET['status'] ?? '');
 
 try {
 
     // Listar as categorias
-    $stmt = $pdo->query("SELECT id, nome FROM categorias ORDER BY nome = 'Outros', nome");
-    $categorias = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $categorias = listarCategorias($pdo);
 
-    // 1. Soma TOTAL de ENTRADAS
-    $sqlEntradas = "SELECT SUM(valor) AS total FROM transacoes WHERE usuario_id = :usuario_id AND tipo = 'entrada' AND MONTH(data_transacao) = MONTH(CURRENT_DATE()) AND YEAR(data_transacao) = YEAR(CURRENT_DATE())";
-    $stmtEntradas = $pdo->prepare($sqlEntradas);
-    $stmtEntradas->bindValue(':usuario_id', $usuarioId, PDO::PARAM_INT);
-    $stmtEntradas->execute();
-    $resEntradas = $stmtEntradas->fetch(PDO::FETCH_ASSOC);
-    $entradas = $resEntradas['total'] ?? 0;
+    // Resumo do mês
+    $resumo = buscarResumoMensal($pdo, $usuarioId);
+    $entradas = $resumo['entradas'];
+    $saidas = $resumo['saidas'];
+    $investimentos = $resumo['investimentos'];
 
-    // 2. Soma TOTAL de SAÍDAS
-    $sqlSaidas = "SELECT SUM(valor) AS total FROM transacoes WHERE usuario_id = :usuario_id AND tipo = 'saida' AND MONTH(data_transacao) = MONTH(CURRENT_DATE()) AND YEAR(data_transacao) = YEAR(CURRENT_DATE())";
-    $stmtSaidas = $pdo->prepare($sqlSaidas);
-    $stmtSaidas->bindValue(':usuario_id', $usuarioId, PDO::PARAM_INT);
-    $stmtSaidas->execute();
-    $resSaidas = $stmtSaidas->fetch(PDO::FETCH_ASSOC);
-    $saidas = $resSaidas['total'] ?? 0;
-
-    // soma TOTAL de INVESTIMENTOS
-    $sqlInvestimentos = "SELECT SUM(valor) AS total FROM transacoes WHERE usuario_id = :usuario_id AND tipo = 'investimento' AND MONTH(data_transacao) = MONTH(CURRENT_DATE()) AND YEAR (data_transacao) = YEAR(CURRENT_DATE())";
-    $stmtInvestimentos = $pdo->prepare($sqlInvestimentos);
-    $stmtInvestimentos->bindValue(":usuario_id", $usuarioId, PDO::PARAM_INT);
-    $stmtInvestimentos->execute();
-    $resInvestimentos = $stmtInvestimentos->fetch(PDO::FETCH_ASSOC);
-    $investimentos = $resInvestimentos['total'] ?? 0;
-
-    // 3. Calcula o SALDO no PHP
+    // Saldo
     $saldo = $entradas - $saidas - $investimentos;
 
-    // 4. Busca as últimas 5 movimentações (Continua igual!)
-    $sqlMov = "SELECT t.id, t.descricao, t.valor, t.tipo, t.data_transacao, c.nome AS categoria_nome
-            FROM transacoes t
-            LEFT JOIN categorias c ON c.id = t.categoria_id
-            WHERE t.usuario_id = :usuarioId
-            AND MONTH(t.data_transacao) = MONTH(CURRENT_DATE())
-            AND YEAR(t.data_transacao) = YEAR(CURRENT_DATE())
-            ORDER BY t.data_transacao DESC, t.id DESC
-            LIMIT 5";
-
-    $stmtMov = $pdo->prepare($sqlMov);
-    $stmtMov->bindValue(':usuarioId', $usuarioId, PDO::PARAM_INT);
-    $stmtMov->execute();
-    $ultimasMovimentacoes = $stmtMov->fetchAll(PDO::FETCH_ASSOC);
+    // 4. Busca as últimas 5 movimentações
+    $ultimasMovimentacoes = buscarUltimasMovimentacoes($pdo, $usuarioId);
 } catch (PDOException $e) {
-    error_log($e->getMessage());
-    $mensagem = "Erro ao carregar dados:";
-    exit;
+    $mensagem = "Erro ao carregar os dados.";
+
+    // valores vazios, para a página abrir mesmo assim
+    $categorias = [];
+    $entradas = 0;
+    $saidas = 0;
+    $investimentos = 0;
+    $saldo = 0;
+    $ultimasMovimentacoes = [];
 }
 
 ?>

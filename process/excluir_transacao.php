@@ -3,12 +3,6 @@
 session_start();
 require_once '../config/conexao.php';
 
-// 1. só entra quem está logado
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
-
 // 2. só aceita envio de formulário (POST)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../app/extrato.php');
@@ -16,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // 3. pega o que veio do formulário
-$usuarioId = $_SESSION['usuario_id'];
+$usuarioId = exigirLogin();
 $id = (int) ($_POST['id'] ?? 0);
 
 if ($id <= 0) {
@@ -26,12 +20,8 @@ if ($id <= 0) {
 
 // 4. apaga (só se a transação for deste usuário)
 try {
-    $sql = "DELETE FROM transacoes WHERE id = :id AND usuario_id = :usuario_id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute(['id' => $id, 'usuario_id' => $usuarioId]);
-
-    // rowCount() = quantas linhas foram apagadas; 0 significa que não achou
-    $status = $stmt->rowCount() > 0 ? 'excluir_sucesso' : 'erro';
+    $apagadas = excluirTransacao($pdo, $usuarioId, $id);
+    $status = $apagadas > 0 ? 'excluir_sucesso' : 'erro';
 } catch (PDOException $e) {
     error_log($e->getMessage());
     $status = 'erro';

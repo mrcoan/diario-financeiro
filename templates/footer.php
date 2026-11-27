@@ -5,7 +5,7 @@
         <br>
         <p>&copy; Diário Financeiro.</p>
         <p>Projeto de estudo - Back-End.</p>
-        <p class="versao">v.2.3</p>
+        <p class="versao">v.2.4</p>
     </div>
 
 </footer>

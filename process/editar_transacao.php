@@ -3,12 +3,6 @@
 session_start();
 require_once '../config/conexao.php';
 
-// 1. só entra quem está logado
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
-
 // 2. só aceita envio de formulário (POST)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../app/extrato.php');
@@ -16,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // 3. pega o que veio do formulário
-$usuarioId = $_SESSION['usuario_id'];
+$usuarioId = exigirLogin();
 $id = (int) ($_POST['id'] ?? 0);
 $descricao = trim($_POST['descricao'] ?? '');
 $valor = filter_input(INPUT_POST, 'valor', FILTER_VALIDATE_FLOAT);
@@ -33,20 +27,8 @@ if ($id <= 0 || $descricao === '' || $valor === false || $valor <= 0
 
 // 5. atualiza no banco (só se a transação for deste usuário)
 try {
-    $sql = "UPDATE transacoes
-            SET descricao = :descricao, valor = :valor, tipo = :tipo,
-                categoria_id = :categoria_id, data_transacao = :data_transacao
-            WHERE id = :id AND usuario_id = :usuario_id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        'descricao'      => $descricao,
-        'valor'          => $valor,
-        'tipo'           => $tipo,
-        'categoria_id'   => $categoriaId,
-        'data_transacao' => $data_transacao,
-        'id'             => $id,
-        'usuario_id'     => $usuarioId,
-    ]);
+        editarTransacao($pdo, $usuarioId, $id, $descricao, $valor, 
+        $tipo, $categoriaId, $data_transacao);
 
     header('Location: ../app/extrato.php?status=editar_sucesso');
 } catch (PDOException $e) {

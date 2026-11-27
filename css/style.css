@@ -86,22 +86,17 @@ hr {
     gap: 20px;
 }
 
-
-
-
-
-
 /* Toast para Mensagens */
 
 .toast {
-    position: absolute;
+    position: fixed;
     top: 80px;
     left: 20px;
     background-color: var(--texto-suave);
     color: var(--superficie);
     padding: 10px;
     transition: opacity 0.3s ease, transform 0.3s ease;
-    z-index: 1000;
+    z-index: 5;
     box-shadow: var(--sombra);
     font-size: small;
 }
@@ -110,7 +105,6 @@ hr {
     opacity: 0;
     pointer-events: none;
 }
-
 
 /* Cards */
 
@@ -260,8 +254,6 @@ dialog::backdrop {
     gap: 20px;
 }
 
-
-
 /* NAVBAR */
 
 .navbar {
@@ -276,7 +268,7 @@ dialog::backdrop {
     padding: 5px 20px;
     background-color: var(--superficie);
     box-shadow: var(--sombra);
-    z-index: 10;
+    z-index: 1000;
 }
 
 .logo-header img {
@@ -329,14 +321,6 @@ dialog::backdrop {
     box-shadow: var(--sombra);
     z-index: 100;
 }
-
-
-
-
-
-
-
-
 
 /* configurações externas das sections */
 
@@ -423,12 +407,7 @@ footer .versao {
     color: var(--texto-suave);
 }
 
-
-
-
 /* Login e Cadastro */
-
-
 
 .page-auth {
     display: flex;
@@ -549,13 +528,6 @@ textarea:focus,
     width: 44px;
     /* boa área de toque no celular */
 }
-
-
-
-
-
-
-
 
 /* PAINEL */
 
@@ -715,7 +687,6 @@ textarea:focus,
     color: var(--texto-suave);
 }
 
-
 /* RESPONSIVIDADE */
 
 @media (max-width: 768px) {
@@ -756,7 +727,6 @@ textarea:focus,
     .menu-section {
         grid-template-columns: 1fr;
     }
-
 
     .menu-section-titulo,
     .menu-section-btn {

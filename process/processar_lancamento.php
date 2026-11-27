@@ -3,12 +3,7 @@
 session_start();
 require_once '../config/conexao.php';
 
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
-
-$usuarioId = $_SESSION['usuario_id'];
+$usuarioId = exigirLogin();
 
 // verificar se a requsição veio via POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -22,17 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // validar se os campos obrigatorios foram preenchidos
     if (!empty($descricao) && $valor !== false && $valor > 0 && in_array($tipo, ['entrada', 'saida', 'investimento']) && !empty($data_transacao)) {
         try {
-            $sql ="INSERT INTO transacoes (usuario_id, descricao, valor, tipo, categoria_id, data_transacao)
-                    VALUES (:usuario_id, :descricao, :valor, :tipo, :categoria_id, :data_transacao)";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([
-                'usuario_id'     => $usuarioId,
-                'descricao'      => $descricao,
-                'valor'          => $valor,
-                'tipo'           => $tipo,
-                'categoria_id'   => $categoriaId,
-                'data_transacao' => $data_transacao,
-            ]);
+            criarTransacao($pdo, $usuarioId, $descricao, $valor, $tipo, $categoriaId, $data_transacao);
 
             header('Location: ../app/painel.php?status=sucesso');
             exit;
@@ -41,5 +26,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ../app/painel.php?status=invalido');
             exit;
         }
-        }
+    }
 }

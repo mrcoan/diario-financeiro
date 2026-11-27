@@ -6,41 +6,11 @@ $base = '../';
 
 require_once '../config/conexao.php';
 
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
 
-$usuarioId = $_SESSION['usuario_id'];
+$usuarioId = exigirLogin();
 $nomeUsuario = $_SESSION['usuario_nome'];
 
-$mensagem = '';
-
-if (isset($_GET['status'])) {
-    $status = $_GET['status'] ?? '';
-
-    switch ($status) {
-        case 'sucesso':
-            $mensagem = "Registro incluído com sucesso!";
-            break;
-
-        case 'excluir_sucesso':
-            $mensagem = "Registro excluído com sucesso!";
-            break;
-
-        case 'editar_sucesso':
-            $mensagem = "Alteração realizada com sucesso!";
-            break;
-
-        case 'erro':
-            $mensagem = "Não foi possível realizar a solicitação.";
-            break;
-
-        default:
-            $mensagem = "Inválido.";
-            break;
-    }
-}
+$mensagem = mensagemDoStatus($_GET['status'] ?? '');
 
 // 1. Se o usuário enviou o formulário de filtro via GET
 if (isset($_GET['data_inicio']) || isset($_GET['data_fim']) || isset($_GET['tipo_filtro'])) {
@@ -56,38 +26,15 @@ $tipo_filtro = $_SESSION['tipo_filtro'] ?? 'todos';
 
 try {
     // 1. Lista de categorias (para o select da edição)
-    $sql = "SELECT id, nome FROM categorias ORDER BY nome";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    $categorias = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $categorias = listarCategorias($pdo);
 
-    // 2. Movimentações do usuário no período, já com o nome da categoria
-    $sql = "SELECT t.id, t.descricao, t.valor, t.tipo, t.data_transacao, t.categoria_id,
-                   c.nome AS categoria_nome
-            FROM transacoes t
-            LEFT JOIN categorias c ON c.id = t.categoria_id
-            WHERE t.usuario_id = :usuario_id
-            AND t.data_transacao BETWEEN :data_inicio AND :data_fim";
-    $parametros = [
-        'usuario_id'  => $usuarioId,
-        'data_inicio' => $data_inicio,
-        'data_fim'    => $data_fim,
-    ];
-
-    // 3. Se escolheu um tipo, acrescenta o filtro (na consulta e na lista)
-    if (in_array($tipo_filtro, ['entrada', 'saida', 'investimento'])) {
-        $sql .= " AND t.tipo = :tipo";
-        $parametros['tipo'] = $tipo_filtro;
-    }
-
-    $sql .= " ORDER BY t.data_transacao DESC, t.id DESC";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($parametros);
-    $transacoes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Movimentações do período, com o filtro de tipo
+    $transacoes = buscarExtrato($pdo, $usuarioId, $data_inicio, $data_fim, $tipo_filtro);
 } catch (PDOException $e) {
     error_log($e->getMessage());
     $mensagem = "Erro ao carregar o extrato.";
+
+    // listas vazias, para a página abrir mesmo assim
     $categorias = [];
     $transacoes = [];
 }

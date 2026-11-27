@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Mostra o toast removendo a classe 'hidden'
     toast.classList.remove("hidden");
 
-    // Esconde o toast após 3 segundos
+    // Esconde o toast após 5 segundos
     setTimeout(() => {
       toast.classList.add("hidden");
     }, 5000);
@@ -35,7 +35,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Mostrar Senha
-
 function toggleSenha(idInput, botao) {
   const inputField = document.getElementById(idInput);
 

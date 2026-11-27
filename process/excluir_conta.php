@@ -3,19 +3,13 @@
 session_start();
 require_once '../config/conexao.php';
 
-// 1. só entra quem está logado
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
-
 // 2. só aceita o envio do formulário (POST)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: config.php');
     exit;
 }
 
-$id = $_SESSION['usuario_id'];
+$id = exigirLogin();
 $senha = $_POST['confirmar_senha'] ?? '';
 
 // 3. busca a senha (hash) salva no banco

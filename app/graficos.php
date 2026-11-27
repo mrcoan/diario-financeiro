@@ -6,10 +6,7 @@ $base = '../';
 
 require_once '../config/conexao.php';
 
-if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../login.php');
-    exit;
-}
+$usuarioId = exigirLogin();
 
 ?>
 
