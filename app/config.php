@@ -114,7 +114,7 @@ $nomeUsuario = $_SESSION['usuario_nome'];
                             <button type="button" onclick="document.getElementById('apagar-conta').close()" class="btn btn-primario" title="Fechar"><i class="fa-solid fa-xmark"></i></button>
                         </div>
 
-                        <form action="process/excluir_conta.php" method="post" class="form-dialog">
+                        <form action="../process/excluir_conta.php" method="post" class="form-dialog">
                             <p>Todos os seus dados serão apagados.</p>
 
                             <div class="form-grupo">
