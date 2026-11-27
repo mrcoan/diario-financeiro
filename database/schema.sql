@@ -1,8 +1,4 @@
 -- Schema do banco de dados do projeto Diário Financeiro
--- Execute este script no MySQL para criar o banco do zero.
---
--- Na hospedagem (InfinityFree) o banco já existe: apague as duas
--- primeiras linhas (CREATE DATABASE e USE) antes de importar.
 
 CREATE DATABASE IF NOT EXISTS diario_de_financas;
 USE diario_de_financas;
